@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>TABAHI - PDF Compressor</title>
+
+<!-- PDF.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs"
+        type="module"></script>
+
+<!-- jsPDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: linear-gradient(135deg,#eef2ff,#f8fafc);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+
+.container {
+    width:100%;
+    max-width:620px;
+    background:white;
+    padding:35px;
+    border-radius:25px;
+    box-shadow:0 20px 60px rgba(0,0,0,.12);
+}
+
+.brand {
+    text-align:center;
+    font-size:43px;
+    font-weight:900;
+    letter-spacing:6px;
+    color:#4f46e5;
+}
+
+h1 {
+    text-align:center;
+    font-size:28px;
+    margin-top:5px;
+}
+
+.subtitle {
+    text-align:center;
+    color:#6b7280;
+    margin:10px 0 28px;
+}
+
+.upload {
+    border:2px dashed #6366f1;
+    background:#f8f9ff;
+    border-radius:18px;
+    padding:45px 20px;
+    text-align:center;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.upload:hover {
+    background:#eef2ff;
+}
+
+.icon {
+    font-size:55px;
+}
+
+.upload h2 {
+    margin:10px 0 7px;
+}
+
+.upload p {
+    color:#6b7280;
+}
+
+input {
+    display:none;
+}
+
+.file {
+    display:none;
+    margin-top:18px;
+    padding:15px;
+    border-radius:12px;
+    background:#f3f4f6;
+}
+
+.file.show {
+    display:block;
+}
+
+.name {
+    font-weight:bold;
+    word-break:break-all;
+}
+
+.size {
+    color:#6b7280;
+    margin-top:5px;
+}
+
+.settings {
+    margin-top:22px;
+}
+
+label {
+    display:block;
+    font-weight:bold;
+    margin-bottom:8px;
+}
+
+select {
+    width:100%;
+    padding:13px;
+    border:1px solid #d1d5db;
+    border-radius:10px;
+    font-size:15px;
+    background:white;
+}
+
+.compress {
+    width:100%;
+    margin-top:22px;
+    padding:15px;
+    border:0;
+    border-radius:12px;
+    background:#4f46e5;
+    color:white;
+    font-size:17px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.compress:disabled {
+    background:#9ca3af;
+    cursor:not-allowed;
+}
+
+.progress {
+    display:none;
+    margin-top:20px;
+}
+
+.progress.show {
+    display:block;
+}
+
+.bar {
+    width:100%;
+    height:10px;
+    background:#e5e7eb;
+    border-radius:20px;
+    overflow:hidden;
+}
+
+.fill {
+    width:0%;
+    height:100%;
+    background:#4f46e5;
+    transition:.2s;
+}
+
+.status {
+    text-align:center;
+    color:#6b7280;
+    font-size:14px;
+    margin-top:8px;
+}
+
+.result {
+    display:none;
+    margin-top:22px;
+    padding:20px;
+    background:#ecfdf5;
+    border:1px solid #a7f3d0;
+    border-radius:15px;
+}
+
+.result.show {
+    display:block;
+}
+
+.result h3 {
+    color:#047857;
+    margin-bottom:10px;
+}
+
+.download {
+    display:block;
+    margin-top:15px;
+    padding:13px;
+    text-align:center;
+    background:#059669;
+    color:white;
+    text-decoration:none;
+    border-radius:10px;
+    font-weight:bold;
+}
+
+.reset {
+    width:100%;
+    margin-top:10px;
+    padding:12px;
+    border:1px solid #ddd;
+    background:white;
+    border-radius:10px;
+    cursor:pointer;
+}
+
+.privacy {
+    text-align:center;
+    color:#6b7280;
+    font-size:12px;
+    margin-top:22px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="brand">TABAHI</div>
+
+    <h1>PDF Compressor</h1>
+
+    <p class="subtitle">
+        Compress PDF directly in your browser
+    </p>
+
+    <label class="upload" for="pdfInput">
+
+        <div class="icon">📄</div>
+
+        <h2>Choose PDF</h2>
+
+        <p>Click here to select your PDF</p>
+
+        <input
+            id="pdfInput"
+            type="file"
+            accept=".pdf,application/pdf"
+        >
+
+    </label>
+
+    <div class="file" id="fileBox">
+        <div class="name" id="fileName"></div>
+        <div class="size" id="fileSize"></div>
+    </div>
+
+    <div class="settings">
+
+        <label for="quality">
+            Compression Level
+        </label>
+
+        <select id="quality">
+
+            <option value="low">
+                Low — Better Quality
+            </option>
+
+            <option value="medium" selected>
+                Medium — Recommended
+            </option>
+
+            <option value="high">
+                High — Smallest Size
+            </option>
+
+        </select>
+
+    </div>
+
+    <button
+        class="compress"
+        id="compressBtn"
+        disabled
+    >
+        Compress PDF
+    </button>
+
+    <div class="progress" id="progress">
+
+        <div class="bar">
+            <div class="fill" id="fill"></div>
+        </div>
+
+        <div class="status" id="status">
+            Preparing...
+        </div>
+
+    </div>
+
+    <div class="result" id="result">
+
+        <h3>✅ Compression Complete</h3>
+
+        <div id="resultText"></div>
+
+        <a
+            id="download"
+            class="download"
+            download="TABAHI-compressed.pdf"
+        >
+            ⬇ Download Compressed PDF
+        </a>
+
+        <button
+            class="reset"
+            onclick="location.reload()"
+        >
+            Compress Another PDF
+        </button>
+
+    </div>
+
+    <div class="privacy">
+        🔒 Your PDF stays on your device.
+    </div>
+
+</div>
+
+<script type="module">
+
+import * as pdfjsLib from
+"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs";
+
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.worker.min.mjs";
+
+const { jsPDF } = window.jspdf;
+
+const input =
+document.getElementById("pdfInput");
+
+const fileBox =
+document.getElementById("fileBox");
+
+const fileName =
+document.getElementById("fileName");
+
+const fileSize =
+document.getElementById("fileSize");
+
+const button =
+document.getElementById("compressBtn");
+
+const progress =
+document.getElementById("progress");
+
+const fill =
+document.getElementById("fill");
+
+const status =
+document.getElementById("status");
+
+const result =
+document.getElementById("result");
+
+const resultText =
+document.getElementById("resultText");
+
+const download =
+document.getElementById("download");
+
+const quality =
+document.getElementById("quality");
+
+let selectedFile = null;
+let downloadURL = null;
+
+
+function formatSize(bytes) {
+
+    if (bytes < 1024)
+        return bytes + " Bytes";
+
+    if (bytes < 1024 * 1024)
+        return (bytes / 1024).toFixed(1) + " KB";
+
+    return (bytes / 1024 / 1024).toFixed(2) + " MB";
+}
+
+
+input.addEventListener("change", () => {
+
+    selectedFile = input.files[0];
+
+    if (!selectedFile) return;
+
+    fileName.textContent =
+        selectedFile.name;
+
+    fileSize.textContent =
+        formatSize(selectedFile.size);
+
+    fileBox.classList.add("show");
+
+    button.disabled = false;
+
+    result.classList.remove("show");
+});
+
+
+button.addEventListener("click", async () => {
+
+    if (!selectedFile) return;
+
+    button.disabled = true;
+
+    progress.classList.add("show");
+
+    result.classList.remove("show");
+
+    try {
+
+        const data =
+            new Uint8Array(
+                await selectedFile.arrayBuffer()
+            );
+
+        status.textContent =
+            "Loading PDF...";
+
+        fill.style.width = "5%";
+
+        const pdf =
+            await pdfjsLib.getDocument({
+                data:data
+            }).promise;
+
+        const total =
+            pdf.numPages;
+
+
+        /*
+          Quality settings
+        */
+
+        let scale;
+        let jpgQuality;
+
+        if (quality.value === "low") {
+
+            scale = 1.5;
+            jpgQuality = 0.78;
+
+        } else if (quality.value === "medium") {
+
+            scale = 1.15;
+            jpgQuality = 0.60;
+
+        } else {
+
+            scale = 0.85;
+            jpgQuality = 0.42;
+
+        }
+
+
+        let outputPDF = null;
+
+
+        for (let pageNumber = 1;
+             pageNumber <= total;
+             pageNumber++) {
+
+            status.textContent =
+                `Compressing page ${pageNumber} of ${total}...`;
+
+            const page =
+                await pdf.getPage(pageNumber);
+
+            const viewport =
+                page.getViewport({
+                    scale:scale
+                });
+
+
+            const canvas =
+                document.createElement("canvas");
+
+            const context =
+                canvas.getContext("2d", {
+                    alpha:false
+                });
+
+            canvas.width =
+                Math.ceil(viewport.width);
+
+            canvas.height =
+                Math.ceil(viewport.height);
+
+
+            await page.render({
+                canvasContext:context,
+                viewport:viewport
+            }).promise;
+
+
+            /*
+              Convert page to JPEG.
+              JPEG compression is what actually
+              reduces image/scanned PDF size.
+            */
+
+            const image =
+                canvas.toDataURL(
+                    "image/jpeg",
+                    jpgQuality
+                );
+
+
+            const orientation =
+                viewport.width > viewport.height
+                ? "landscape"
+                : "portrait";
+
+
+            const width =
+                orientation === "landscape"
+                ? 297
+                : 210;
+
+            const height =
+                orientation === "landscape"
+                ? 210
+                : 297;
+
+
+            if (!outputPDF) {
+
+                outputPDF =
+                    new jsPDF({
+                        orientation:orientation,
+                        unit:"mm",
+                        format:[width,height],
+                        compress:true
+                    });
+
+            } else {
+
+                outputPDF.addPage(
+                    [width,height],
+                    orientation
+                );
+
+            }
+
+
+            outputPDF.addImage(
+                image,
+                "JPEG",
+                0,
+                0,
+                width,
+                height,
+                undefined,
+                "FAST"
+            );
+
+
+            /*
+              Free canvas memory
+            */
+
+            canvas.width = 1;
+            canvas.height = 1;
+
+
+            const percent =
+                5 +
+                (pageNumber / total) * 90;
+
+            fill.style.width =
+                percent + "%";
+
+
+            await new Promise(
+                resolve =>
+                    setTimeout(resolve, 0)
+            );
+        }
+
+
+        status.textContent =
+            "Creating compressed PDF...";
+
+        fill.style.width = "98%";
+
+
+        const blob =
+            outputPDF.output("blob");
+
+
+        const original =
+            selectedFile.size;
+
+        const compressed =
+            blob.size;
+
+        const reduction =
+            ((original - compressed)
+            / original) * 100;
+
+
+        if (downloadURL) {
+
+            URL.revokeObjectURL(
+                downloadURL
+            );
+        }
+
+
+        downloadURL =
+            URL.createObjectURL(blob);
+
+        download.href =
+            downloadURL;
+
+
+        download.download =
+            "TABAHI-compressed.pdf";
+
+
+        fill.style.width =
+            "100%";
+
+        status.textContent =
+            "Done!";
+
+
+        resultText.innerHTML = `
+
+            Original:
+            <b>${formatSize(original)}</b>
+            <br>
+
+            Compressed:
+            <b>${formatSize(compressed)}</b>
+            <br>
+
+            ${
+                reduction > 0
+                ? `Saved:
+                   <b>${reduction.toFixed(1)}%</b>`
+                : `The selected settings did not make
+                   this PDF smaller. Try
+                   <b>High</b> compression.`
+            }
+
+        `;
+
+
+        result.classList.add("show");
+
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert(
+            "PDF compress nahi ho paya. " +
+            "PDF damaged/password protected ho sakta hai."
+        );
+
+    } finally {
+
+        button.disabled = false;
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>
